@@ -4,6 +4,13 @@
     height: 100%;
 }
 
+.safety-note {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 5%;
+    text-align: center;
+}
+
 /* Body Section */
 .body-container {
     display: flex;
@@ -55,4 +62,15 @@
 
 app-timer {
     width: 100%;
+}
+
+@media (max-width: 800px) {
+    .body-container {
+        display: block;
+    }
+
+    .timer-container,
+    .tables-container {
+        width: 100%;
+    }
 }

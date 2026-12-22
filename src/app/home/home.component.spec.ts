@@ -57,8 +57,18 @@ describe('HomeComponent', () => {
     select.value = type;
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    press('Generate');
+    press('Use table');
   }
+
+  it('warns against practicing in water alone', () => {
+    expect(text('.safety-note')).toContain('Never practice breath-holds in water alone.');
+  });
+
+  it('labels every box', () => {
+    for (const input of Array.from(page.querySelectorAll('input'))) {
+      expect(input.labels!.length).withContext(input.id).toBe(1);
+    }
+  });
 
   it('shows the default tables', () => {
     expect(rows('app-co2table')).toEqual([180, 170, 160, 150, 140, 130, 120, 110].map(rest => [120, rest]));

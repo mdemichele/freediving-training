@@ -1,6 +1,11 @@
 <div class="page-container">
     <app-header></app-header>
 
+    <p class="safety-note">
+        <strong>Never practice breath-holds in water alone.</strong>
+        Use this timer on dry land unless a trained buddy is watching you.
+    </p>
+
     <div class="body-container">
         <div class="timer-container">
             <app-timer
@@ -16,10 +21,10 @@
                 <form class="table-form" [formGroup]="carbonTableForm" (ngSubmit)="submitCO2Form($event)">
                     <!-- Intervals -->
                     <div class="form-row">
-                        <label for="intervals">Intervals</label>
+                        <label for="co2-intervals">Intervals</label>
                         <input 
                             type="number"
-                            id="intervals"
+                            id="co2-intervals"
                             name="intervals"
                             formControlName="intervals"
                         >
@@ -27,21 +32,21 @@
 
                     <!-- Apnea Interval -->
                     <div class="form-row">
-                        <label form="apnea">Starting Apnea Interval</label>
+                        <label for="co2-apneaInterval">Starting Apnea Interval (seconds)</label>
                         <input
                             type="number"
-                            id="apneaInterval"
-                            name="apneaIterval"
+                            id="co2-apneaInterval"
+                            name="apneaInterval"
                             formControlName="apneaInterval"
                         >
                     </div>
 
                     <!-- Rest Interval -->
                     <div class="form-row">
-                        <label form="rest">Starting Rest Interval</label>
+                        <label for="co2-restInterval">Starting Rest Interval (seconds)</label>
                         <input
                             type="number"
-                            id="restInterval"
+                            id="co2-restInterval"
                             name="restInterval"
                             formControlName="restInterval"
                         >
@@ -49,10 +54,10 @@
 
                     <!-- Decrement Amount -->
                     <div class="form-row">
-                        <label form="rest">Decrement Amount</label>
+                        <label for="co2-decrementAmount">Decrement Amount (seconds)</label>
                         <input 
                             type="number"
-                            id="decrementAmount"
+                            id="co2-decrementAmount"
                             name="decrementAmount"
                             formControlName="decrementAmount"
                         >
@@ -84,10 +89,10 @@
                 <form class="table-form" [formGroup]="oxygenTableForm" (ngSubmit)="submitO2Form($event)">
                     <!-- Intervals -->
                     <div class="form-row">
-                        <label for="intervals">Intervals</label>
+                        <label for="o2-intervals">Intervals</label>
                         <input 
                             type="number"
-                            id="intervals"
+                            id="o2-intervals"
                             name="intervals"
                             formControlName="intervals"
                         >
@@ -95,21 +100,21 @@
 
                     <!-- Apnea Interval -->
                     <div class="form-row">
-                        <label form="apnea">Starting Apnea Interval</label>
+                        <label for="o2-apneaInterval">Starting Apnea Interval (seconds)</label>
                         <input
                             type="number"
-                            id="apneaInterval"
-                            name="apneaIterval"
+                            id="o2-apneaInterval"
+                            name="apneaInterval"
                             formControlName="apneaInterval"
                         >
                     </div>
 
                     <!-- Rest Interval -->
                     <div class="form-row">
-                        <label form="rest">Starting Rest Interval</label>
+                        <label for="o2-restInterval">Starting Rest Interval (seconds)</label>
                         <input
                             type="number"
-                            id="restInterval"
+                            id="o2-restInterval"
                             name="restInterval"
                             formControlName="restInterval"
                         >
@@ -117,10 +122,10 @@
 
                     <!-- Increment Amount -->
                     <div class="form-row">
-                        <label form="rest">Increment Amount</label>
+                        <label for="o2-incrementAmount">Increment Amount (seconds)</label>
                         <input 
                             type="number"
-                            id="incrementAmount"
+                            id="o2-incrementAmount"
                             name="incrementAmount"
                             formControlName="incrementAmount"
                         >

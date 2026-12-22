@@ -14,13 +14,15 @@
 }
 
 .timer-display {
-    width: 500px;
-    height: 500px;
+    box-sizing: border-box;
+    width: min(500px, 100%);
+    aspect-ratio: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 100px;
-    font-size: 100px;
+    margin-bottom: 40px;
+    font-size: clamp(64px, 18vw, 100px);
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
     border: 1px solid black;
     border-radius: 50%;
@@ -31,16 +33,14 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     padding-bottom: 2%;
 
     .timer-button {
         padding: 10px 30px;
         background: none;
         border: 1px solid black;
-    }
-
-    .timer-button:nth-child(2) {
-        margin-left: 10px;
     }
 
     .timer-button:hover {
@@ -50,13 +50,20 @@
     }
 }
 
-.timer-button-row:nth-child(1) {
-    margin-left: 5%;
-}
-
-
 .timer-message-row {
     width: 100%;
     display: flex;
     justify-content: center;
+}
+
+.timer-message {
+    font-size: 20px;
+}
+
+/* On a phone, keep the round and the buttons on the first screen. */
+@media (max-width: 800px) {
+    .timer-display {
+        width: min(260px, 70vw);
+        margin-bottom: 20px;
+    }
 }

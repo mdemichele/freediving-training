@@ -10,6 +10,15 @@
 .title-container {
     display: flex;
     justify-content: center;
-    width: 50%;
+    padding: 0 5%;
+    text-align: center;
     height: 100%;
+}
+
+@media (max-width: 800px) {
+    .title-container .title {
+        margin: 12px 0;
+        font-size: 28px;
+        line-height: 1.2;
+    }
 }
