@@ -7,15 +7,15 @@
         <button class="timer-button" (click)="handleTimer()">{{ timerButton }}</button>
         <button class="timer-button" (click)="resetTimerValues()">Reset Timer</button>
         <form class="timer-type-form" [formGroup]="timerForm" (ngSubmit)="handleChooseTimerType($event)">
-            <select formControlName="timerType" name="choose-timer">
+            <select formControlName="timerType" name="choose-timer" aria-label="Table to time">
                 <option value="oxygen">O2 Table</option>
                 <option value="carbon">CO2 Table</option>
             </select>
-            <button type="submit">Generate</button>
+            <button type="submit">Use table</button>
         </form>
     </div>
 
     <div class="timer-message-row">
-        <p class="timer-message">{{ timerMessage }}</p>
+        <p class="timer-message" role="status">{{ timerMessage }}</p>
     </div>
 </div>
