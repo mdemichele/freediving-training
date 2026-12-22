@@ -2,8 +2,12 @@ import { Component } from '@angular/core';
 import { TimerComponent } from './timer/timer.component';
 import { Co2TableComponent } from "./co2table/co2table.component";
 import { O2TableComponent } from './o2table/o2table.component';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HeaderComponent } from './header/header.component';
+
+const wholeNumber = (min: number) => [Validators.required, Validators.pattern(/^-?\d+$/), Validators.min(min), Validators.max(3600)];
+
+const INVALID_FORM = 'Enter whole numbers in every box. Intervals and times must be from 1 to 3600.';
 
 @Component({
   selector: 'app-home',
@@ -18,13 +22,15 @@ export class HomeComponent {
   public carbonApneaInterval: number = 120;
   public carbonRestInterval: number = 180;
   public carbonDecrementAmount: number = 10;
-  public carbonCurrentTable: any = [];
+  public carbonCurrentTable: Array<Interval> = [];
+
+  public carbonFormError: string = '';
 
   public carbonTableForm = new FormGroup({
-    intervals: new FormControl(8),
-    apneaInterval: new FormControl(120),
-    restInterval: new FormControl(180),
-    decrementAmount: new FormControl(10)
+    intervals: new FormControl(8, wholeNumber(1)),
+    apneaInterval: new FormControl(120, wholeNumber(1)),
+    restInterval: new FormControl(180, wholeNumber(1)),
+    decrementAmount: new FormControl(10, wholeNumber(0))
   });
 
   // Oxygen
@@ -32,13 +38,15 @@ export class HomeComponent {
   public oxygenApneaInterval: number = 120;
   public oxygenRestInterval: number = 180;
   public oxygenIncrementAmount: number = 10;
-  public oxygenCurrentTable: any = [];
+  public oxygenCurrentTable: Array<Interval> = [];
+
+  public oxygenFormError: string = '';
 
   public oxygenTableForm = new FormGroup({
-    intervals: new FormControl(8),
-    apneaInterval: new FormControl(120),
-    restInterval: new FormControl(180),
-    incrementAmount: new FormControl(10)
+    intervals: new FormControl(8, wholeNumber(1)),
+    apneaInterval: new FormControl(120, wholeNumber(1)),
+    restInterval: new FormControl(180, wholeNumber(1)),
+    incrementAmount: new FormControl(10, wholeNumber(0))
   })
 
   constructor() {}
@@ -85,11 +93,18 @@ export class HomeComponent {
   public submitCO2Form(event: any) {
     event.preventDefault();
 
+    this.carbonFormError = '';
     if (!this.carbonTableForm.valid) {
-      console.log("not valid");
+      this.carbonFormError = INVALID_FORM;
       return;
     }
-    
+
+    const { intervals, restInterval, decrementAmount } = this.carbonTableForm.value;
+    if (restInterval! - decrementAmount! * (intervals! - 1) < 1) {
+      this.carbonFormError = 'The rest interval would run out before the last round. Use fewer intervals or a smaller decrement.';
+      return;
+    }
+
     this.carbonIntervals = this.carbonTableForm.value.intervals as number;
     this.carbonApneaInterval = this.carbonTableForm.value.apneaInterval as number;
     this.carbonRestInterval = this.carbonTableForm.value.restInterval as number;
@@ -101,17 +116,18 @@ export class HomeComponent {
   public submitO2Form(event: any) {
     event.preventDefault();
 
+    this.oxygenFormError = '';
     if (!this.oxygenTableForm.valid) {
-      console.log("not valid");
+      this.oxygenFormError = INVALID_FORM;
       return;
     }
-    
+
     this.oxygenIntervals = this.oxygenTableForm.value.intervals as number;
     this.oxygenApneaInterval = this.oxygenTableForm.value.apneaInterval as number;
     this.oxygenRestInterval = this.oxygenTableForm.value.restInterval as number;
     this.oxygenIncrementAmount = this.oxygenTableForm.value.incrementAmount as number;
 
-    this.oxygenCurrentTable = this.generateCO2Table(this.oxygenIntervals, this.oxygenApneaInterval, this.oxygenRestInterval, this.oxygenIncrementAmount);
+    this.oxygenCurrentTable = this.generateO2Table(this.oxygenIntervals, this.oxygenApneaInterval, this.oxygenRestInterval, this.oxygenIncrementAmount);
   }
 }
 

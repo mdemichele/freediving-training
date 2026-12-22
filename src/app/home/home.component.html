@@ -58,6 +58,10 @@
                         >
                     </div>
 
+                    @if (carbonFormError) {
+                        <p class="form-error" role="alert">{{ carbonFormError }}</p>
+                    }
+
                     <div class="form-control-row">
                         <button type="submit">Submit</button>
                     </div>
@@ -121,6 +125,10 @@
                             formControlName="incrementAmount"
                         >
                     </div>
+
+                    @if (oxygenFormError) {
+                        <p class="form-error" role="alert">{{ oxygenFormError }}</p>
+                    }
 
                     <div class="form-control-row">
                         <button type="submit">Submit</button>

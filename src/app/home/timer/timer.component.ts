@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import type { Interval } from '../home.component';
 
 @Component({
   selector: 'app-timer',
@@ -8,115 +9,113 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
   templateUrl: './timer.component.html',
   styleUrl: './timer.component.scss'
 })
-export class TimerComponent {
-  @Input() initialTime: number = 60;
-  @Input() carbonCurrentTable: any = [];
-  @Input() oxygenCurrentTable: any = [];
+export class TimerComponent implements OnChanges, OnDestroy {
+  @Input() carbonCurrentTable: Array<Interval> = [];
+  @Input() oxygenCurrentTable: Array<Interval> = [];
   public currentInterval: number = 0;
   public currentIntervalType: intervalType = intervalType.apnea;
-  public selectedTable: any = [];
+  public selectedTable: Array<Interval> = [];
   public currentTime: number = 0;
   public timerMessage: string = 'Timer not started';
   public timerButton: string = 'Start Timer';
   public timerStarted: boolean = false;
-  public intervalId: any;
   public timerType: string = 'carbon';
 
   public timerForm = new FormGroup({
     timerType: new FormControl('carbon')
   });
 
-  constructor() {
+  private intervalId?: ReturnType<typeof setInterval>;
+  private inSession: boolean = false;
+  // When the current interval ends, in clock time. Counting ticks instead would run slow
+  // whenever the browser delays them, as it does in a background tab.
+  private endsAt: number = 0;
 
+  ngOnChanges() {
+    // A session already under way keeps its table. Reset picks up the new one.
+    if (!this.inSession) {
+      this.resetTimerValues();
+    }
   }
 
-  ngOnInit() {
-    this.currentTime = this.initialTime;
-  }
-
-  public decrementOneSecond(currentTime: number): number {
-    return currentTime - 1;
+  ngOnDestroy() {
+    clearInterval(this.intervalId);
   }
 
   public handleTimer(): void {
-    if (!this.timerStarted) {
-      this.initializeTimerValues();
-
-      this.intervalId = setInterval(() => {
-        this.currentTime = this.decrementOneSecond(this.currentTime);
-  
-        if (this.currentTime <= 0) {
-          clearInterval(this.intervalId);
-          this.playEndTimerSound();
-          this.timerMessage = 'Timer done.';
-          this.timerStarted = false;
-          this.changeToNextInterval();
-        }
-      }, 1000);
-    } else {
-      clearInterval(this.intervalId);
-      this.timerStarted = false;
-      this.timerMessage = 'Timer Stopped'
+    if (this.timerStarted) {
+      this.stopTicking();
+      this.timerMessage = 'Timer stopped';
+    } else if (this.selectedTable.length > 0) {
+      this.timerStarted = true;
+      this.inSession = true;
+      this.timerButton = 'Stop Timer';
+      this.showCurrentInterval();
+      this.endsAt = Date.now() + this.currentTime * 1000;
+      this.intervalId = setInterval(() => this.tick(), 200);
     }
-  }
-
-  public initializeTimerValues(): void {
-    this.timerButton = 'Stop Timer';
-    this.timerMessage = this.currentIntervalType;
-    this.timerStarted = true;
   }
 
   public resetTimerValues(): void {
-    if (this.timerStarted = true) {
-      clearInterval(this.intervalId);
-    }
-    
-    this.timerStarted = false;
+    this.stopTicking();
+    this.inSession = false;
+    this.selectedTable = this.timerType === 'carbon' ? this.carbonCurrentTable : this.oxygenCurrentTable;
+    this.currentInterval = 0;
+    this.currentIntervalType = intervalType.apnea;
+    this.currentTime = this.currentDuration();
     this.timerMessage = 'Timer not started';
-    this.timerButton = 'Start Timer';
-    this.currentTime = this.initialTime;
   }
 
   public playEndTimerSound(): void {
-    const audio = new Audio('assets/sounds/end-timer.wav');
-    audio.play();
+    new Audio('assets/sounds/end-timer.wav').play().catch(error => console.warn('Could not play the timer sound', error));
   }
 
-  public handleChooseTimerType(event: any) {
+  public handleChooseTimerType(event: Event): void {
     event.preventDefault();
-   
-    // Set the timer type
     this.timerType = this.timerForm.value.timerType as string;
-    if (this.timerType == 'carbon') {
-      this.selectedTable = this.carbonCurrentTable;
-    } else {
-      this.selectedTable = this.oxygenCurrentTable;
-    }
-
-    // Set the timer
-    this.setInitialTimer();
+    this.resetTimerValues();
   }
 
-  public setInitialTimer(): void {
-    this.currentTime = this.selectedTable[0].apnea;
+  private stopTicking(): void {
+    clearInterval(this.intervalId);
+    this.timerStarted = false;
+    this.timerButton = 'Start Timer';
   }
 
-  public changeToNextInterval(): void {
-    if (this.currentInterval > this.selectedTable.length) {
-      this.resetTimerValues();
-      return;
-    }
+  private currentDuration(): number {
+    return this.selectedTable[this.currentInterval]?.[this.currentIntervalType] ?? 0;
+  }
 
-    if (this.currentIntervalType == intervalType.apnea) {
+  private showCurrentInterval(): void {
+    this.timerMessage = `Round ${this.currentInterval + 1} of ${this.selectedTable.length}: ${this.currentIntervalType}`;
+  }
+
+  private tick(): void {
+    if (Date.now() >= this.endsAt) {
+      this.playEndTimerSound();
+    }
+    // More than one interval can have ended if the browser was asleep.
+    while (Date.now() >= this.endsAt) {
+      if (!this.moveToNextInterval()) {
+        this.resetTimerValues();
+        this.timerMessage = 'Table complete';
+        return;
+      }
+      this.endsAt += this.currentDuration() * 1000;
+      this.showCurrentInterval();
+    }
+    this.currentTime = Math.ceil((this.endsAt - Date.now()) / 1000);
+  }
+
+  /** Apnea, then rest, then the next row. Returns false after the last rest. */
+  private moveToNextInterval(): boolean {
+    if (this.currentIntervalType === intervalType.apnea) {
       this.currentIntervalType = intervalType.rest;
-      this.currentTime = this.selectedTable[this.currentInterval].rest;
-      this.handleTimer();
-    } else {
-      this.currentIntervalType = intervalType.apnea;
-      this.currentInterval += 1;
-      this.currentTime = this.selectedTable[this.currentInterval].apnea;
-      this.handleTimer();
+      return true;
     }
+    this.currentIntervalType = intervalType.apnea;
+    this.currentInterval += 1;
+    return this.currentInterval < this.selectedTable.length;
   }
 }
 
